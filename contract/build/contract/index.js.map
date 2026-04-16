@@ -1,0 +1,8 @@
+{
+  "version": 3,
+  "file": "index.js",
+  "sourceRoot": "../../",
+  "sources": ["UnshieldedTokenComplete.compact"],
+  "names": [],
+  "mappings": ";;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;EAKA;;;;;;;;;;MAoBA,AAAA,mBAGC;;;;;;;;;;;;;;;;;;;;;;OAAA;MAGD,AAAA,cAUC;;;;;;;;;;;;;;;;;;;;;;OAAA;MAKD,AAAA,cAIC;;;;;;;;;;;;;;;;;;;;;;OAAA;MAGD,AAAA,UAIC;;;;;;;;;;;;;;;;;;;;;;OAAA;;;;;;;;GAQsE;EA5DvE;;;;;;;;;;;;;;;;;;;;;;;;;;;;;IAMA;;;;;;;;;yEAAmC;;;;;;;GAsDoC;EAxCvE,AAAA,sBAGC;UAFC,KAAW;IAAX;;;;;;;;;;6FAAA,KAAW;;;;wEAAA;;GAEZ;EAGD,AAAA,iBAUC;UAFC,KAAW;IAAX;;;;;;;;;;6FAAA,KAAW;;;;wEAAA;;GAEZ;EAKD,AAAA,iBAIC;UADC,KAAW;IAAX;;;;;;;;;;6FAAA,KAAW;;;;wEAAA;;GACZ;EAGD,AAAA,aAIC;UADC,KAAW;IAAX;;;;;;;;;;6FAAA,KAAW;;;;wEAAA;;GACZ;;;;;;;;;;;;;;;;IA9CD;qCAAA;;;;;;;;;;;0GAAmC;KAAA;;;;;;;;;;"
+}

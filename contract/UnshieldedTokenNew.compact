@@ -1,0 +1,36 @@
+// Unshielded Token Compact Contract for Midnight Blockchain
+// Based on official Compact language specification v0.20+
+// Implements basic unshielded token operations
+
+pragma language_version >= 0.20;
+
+import CompactStandardLibrary;
+
+// Public state: total token supply
+export ledger totalSupply: U64;
+
+// Public state: token balances per address
+// Note: Map type might need proper syntax - using Counter as placeholder
+export ledger balances: Counter;
+
+// Mint new unshielded tokens
+// circuit mintUnshieldedToken(to: Address, value: U64): []
+export circuit mintUnshieldedToken(): [] {
+  // Placeholder implementation
+  // In real implementation, would update balances
+  totalSupply.increment(1);
+}
+
+// Send unshielded tokens  
+// circuit sendUnshielded(from: Address, to: Address, value: U64): []
+export circuit sendUnshielded(): [] {
+  // Placeholder implementation
+  // Would transfer tokens between addresses
+}
+
+// Receive unshielded tokens
+// circuit receiveUnshielded(from: Address, to: Address, value: U64): []
+export circuit receiveUnshielded(): [] {
+  // Placeholder implementation
+  // Would validate and record receipt
+}

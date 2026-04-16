@@ -1,0 +1,181 @@
+// Unshielded Token Compact Contract
+// Implements basic unshielded token operations for Midnight blockchain
+// Based on Midnight Compact language specification
+
+// State variables
+state {
+    // Total supply of tokens
+    totalSupply: u64;
+    
+    // Balances mapping: address -> balance
+    balances: Map<Address, u64>;
+    
+    // Allowances mapping: owner -> spender -> amount
+    allowances: Map<Address, Map<Address, u64>>;
+    
+    // Token name and symbol
+    name: string;
+    symbol: string;
+    
+    // Token decimals
+    decimals: u8;
+}
+
+// Events
+event {
+    Transfer: {
+        from: Address,
+        to: Address,
+        value: u64
+    };
+    
+    Approval: {
+        owner: Address,
+        spender: Address,
+        value: u64
+    };
+    
+    Mint: {
+        to: Address,
+        value: u64
+    };
+}
+
+// Constructor
+init(name: string, symbol: string, decimals: u8) {
+    state.name = name;
+    state.symbol = symbol;
+    state.decimals = decimals;
+    state.totalSupply = 0;
+}
+
+// Mint new unshielded tokens
+// @param to: Recipient address
+// @param value: Amount to mint
+// @return: Boolean indicating success
+function mintUnshieldedToken(to: Address, value: u64): bool {
+    // Input validation
+    require(to != Address::zero(), "Invalid recipient address");
+    require(value > 0, "Mint amount must be positive");
+    
+    // Update state
+    state.totalSupply = state.totalSupply + value;
+    
+    let currentBalance = state.balances.get(to).unwrap_or(0);
+    state.balances.set(to, currentBalance + value);
+    
+    // Emit events
+    emit Mint { to, value };
+    emit Transfer { from: Address::zero(), to, value };
+    
+    return true;
+}
+
+// Send unshielded tokens
+// @param from: Sender address (must be caller or approved spender)
+// @param to: Recipient address
+// @param value: Amount to transfer
+// @return: Boolean indicating success
+function sendUnshielded(from: Address, to: Address, value: u64): bool {
+    // Input validation
+    require(from != Address::zero(), "Invalid sender address");
+    require(to != Address::zero(), "Invalid recipient address");
+    require(value > 0, "Transfer amount must be positive");
+    
+    // Check sender balance
+    let senderBalance = state.balances.get(from).unwrap_or(0);
+    require(senderBalance >= value, "Insufficient balance");
+    
+    // Check allowance if caller is not the owner
+    let caller = msg.sender;
+    if (caller != from) {
+        let allowance = state.allowances.get(from)
+            .and_then(|inner| inner.get(caller))
+            .unwrap_or(0);
+        require(allowance >= value, "Insufficient allowance");
+        
+        // Update allowance
+        let mut ownerAllowances = state.allowances.get(from).unwrap_or(Map::new());
+        ownerAllowances.set(caller, allowance - value);
+        state.allowances.set(from, ownerAllowances);
+    }
+    
+    // Update balances
+    let recipientBalance = state.balances.get(to).unwrap_or(0);
+    state.balances.set(from, senderBalance - value);
+    state.balances.set(to, recipientBalance + value);
+    
+    // Emit event
+    emit Transfer { from, to, value };
+    
+    return true;
+}
+
+// Receive unshielded tokens (alias for sendUnshielded from the recipient perspective)
+// This function validates the transfer and updates state
+// @param from: Sender address
+// @param to: Recipient address (must be caller)
+// @param value: Amount to receive
+// @return: Boolean indicating success
+function receiveUnshielded(from: Address, to: Address, value: u64): bool {
+    // Validate recipient is the caller
+    require(to == msg.sender, "Can only receive to own address");
+    
+    // Delegate to sendUnshielded for consistency
+    return sendUnshielded(from, to, value);
+}
+
+// Get balance of an address
+// @param owner: Address to query
+// @return: Token balance
+function balanceOf(owner: Address): u64 {
+    return state.balances.get(owner).unwrap_or(0);
+}
+
+// Get allowance
+// @param owner: Token owner
+// @param spender: Approved spender
+// @return: Remaining allowance
+function allowance(owner: Address, spender: Address): u64 {
+    return state.allowances.get(owner)
+        .and_then(|inner| inner.get(spender))
+        .unwrap_or(0);
+}
+
+// Approve spender to transfer tokens
+// @param spender: Address to approve
+// @param value: Allowance amount
+// @return: Boolean indicating success
+function approve(spender: Address, value: u64): bool {
+    let owner = msg.sender;
+    
+    let mut ownerAllowances = state.allowances.get(owner).unwrap_or(Map::new());
+    ownerAllowances.set(spender, value);
+    state.allowances.set(owner, ownerAllowances);
+    
+    emit Approval { owner, spender, value };
+    
+    return true;
+}
+
+// Utility functions
+
+// Get token name
+function getName(): string {
+    return state.name;
+}
+
+// Get token symbol
+function getSymbol(): string {
+    return state.symbol;
+}
+
+// Get token decimals
+function getDecimals(): u8 {
+    return state.decimals;
+}
+
+// Get total supply
+function getTotalSupply(): u64 {
+    return state.totalSupply;
+}

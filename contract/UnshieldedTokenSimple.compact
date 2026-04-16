@@ -1,0 +1,24 @@
+// Simple Unshielded Token Compact Contract
+// Minimal viable token implementation for Midnight
+
+pragma language_version >= 0.20;
+
+import CompactStandardLibrary;
+
+// Public state: total token supply (using Counter type)
+export ledger totalSupply: Counter;
+
+// Mint new tokens
+export circuit mintUnshieldedToken(): [] {
+  totalSupply.increment(1);
+}
+
+// Simple transfer (placeholder)
+export circuit sendUnshielded(): [] {
+  // Would implement transfer logic
+}
+
+// Simple receive (placeholder)  
+export circuit receiveUnshielded(): [] {
+  // Would implement receive logic
+}
